@@ -1,19 +1,19 @@
 \newcommand{\KarnaughFigure}[4]{%
   \begin{figure}[H]
     \centering
-    \begin{minipage}[c]{.45\linewidth}
-      \includegraphics[width=\linewidth,trim=#4,clip]{figures/karnaugh-#3.png}
-    \end{minipage}\hfill
-    \begin{minipage}[c]{.51\linewidth}
-      \small\csname Pressed#1#2\endcsname
-    \end{minipage}
-    \caption{Карта Карно для \(#1_{#2}^{(1)}\)}
+    \includegraphics[width=.61\linewidth,height=.31\textheight,keepaspectratio,trim=#4,clip]{figures/karnaugh-#3.png}
+    \caption{Карта Карно для \(#1_{#2}\)}
     \label{fig:karnaugh-#1#2}
+    \csname Pressed#1#2\endcsname
   \end{figure}%
 }
 
-\KarnaughFigure{F}{3}{f3}{183bp 142bp 190bp 6bp}
-\KarnaughFigure{F}{2}{f2}{145bp 128bp 142bp 9bp}
-\clearpage
-\KarnaughFigure{F}{1}{f1}{186bp 143bp 195bp 7bp}
-\KarnaughFigure{F}{0}{f0}{203bp 144bp 199bp 7bp}
+\KarnaughFigure{Q}{3}{f3}{183bp 142bp 190bp 6bp}
+\KarnaughFigure{Q}{2}{f2}{145bp 128bp 142bp 9bp}
+\KarnaughFigure{Q}{1}{f1}{186bp 143bp 195bp 7bp}
+\KarnaughFigure{Q}{0}{f0}{203bp 144bp 199bp 7bp}
+
+\KarnaughFigure{y}{3}{y3}{57bp 113bp 67bp 7bp}
+\KarnaughFigure{y}{2}{y2}{187bp 143bp 201bp 6bp}
+\KarnaughFigure{y}{1}{y1}{100bp 125bp 132bp 1bp}
+\KarnaughFigure{y}{0}{y0}{183bp 142bp 188bp 5bp}

@@ -1,0 +1,18 @@
+\clearpage
+\subsection{Минимизация функций} \noindent
+
+По таблице~\ref{tab:impulse-truth} получены функции импульсных микрокоманд для нажатий кнопок.
+\begin{flalign*}
+\ReportImpulseEquations
+\end{flalign*}
+
+По таблице~\ref{tab:potential-truth} получены функции потенциальных микрокоманд.
+\begin{flalign*}
+\LevelSignalEquations
+\end{flalign*}
+
+\Needspace{.43\textheight}
+Для каждого бита следующего состояния \(Q_i\) и бита команды \(y_i\) построена карта Карно по двоичной таблице переходов и выходов (таблица~\ref{tab:binary-transitions}). Карты построены в Sublime Tools~\cite{sublime-karnaugh}.
+
+\input{generated/pressed_functions}
+\input{chapters/karnaugh_figures}

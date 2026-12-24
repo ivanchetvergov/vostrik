@@ -4,9 +4,9 @@
 
 Автомат управления часами задаётся автоматом Мили
 \[
-A=(S,\Sigma,Y,s_0,\delta,\lambda).
+A=(S,\Sigma,Y,s_0,\delta,\lambda),
 \]
-В кортеже \(S\) --- множество состояний, \(\Sigma\) --- входной алфавит, \(Y\) --- выходной алфавит, \(s_0\) --- начальное состояние, \(\delta\) --- функция переходов, \(\lambda\) --- функция выходов.
+где \(S\) - множество состояний, \(\Sigma\) - входной алфавит, \(Y\) - выходной алфавит, \(s_0\) - начальное состояние, \(\delta\) - функция переходов, \(\lambda\) - функция выходов.
 \[
 \begin{aligned}
 S &= \{S_0,S_1,S_2,S_3,S_4,S_5,S_6,S_7,S_8,S_9,S_{10},S_{11},S_{12},S_{13},S_{14}\},\\[-2pt]
@@ -56,7 +56,7 @@ S &= \{S_0,S_1,S_2,S_3,S_4,S_5,S_6,S_7,S_8,S_9,S_{10},S_{11},S_{12},S_{13},S_{14
 
 \subsubsection{Кодирование входных сигналов}
 
-Нажатия кнопок \(a,b,c,d\) кодируются двумя битами \(x_1x_0\) по таблице~\ref{tab:button-codes}. Если контроллер принял нажатие, \(p=1\). В остальных тактах \(p=0\).
+Нажатия кнопок \(a,b,c,d\) кодируются двумя битами \(x_1x_0\) по таблице~\ref{tab:button-codes}.
 
 \begin{table}[H]
 \centering
@@ -107,34 +107,36 @@ S &= \{S_0,S_1,S_2,S_3,S_4,S_5,S_6,S_7,S_8,S_9,S_{10},S_{11},S_{12},S_{13},S_{14
 
 \subsubsection{Функции переходов и выходов}
 
-При \(p=1\) следующее состояние и команда определяются по таблице~\ref{tab:transitions}. При \(p=0\) автомат сохраняет допустимое состояние и выдаёт \(z_0\). Если код текущего состояния равен \texttt{1111}, автомат переходит в \(S_0\) и выдаёт \(z_0\) при любом \(p\).
+Для каждой пары «текущее состояние и нажатая кнопка» в таблице~\ref{tab:transitions} приведены следующее состояние \(s'\) и выходная команда \(z\).
 
 \begin{table}[H]
 \centering
-\caption{Функции переходов и выходов при \(p=1\)}
+\caption{Функции переходов и выходов}
 \label{tab:transitions}
 \small
-\setlength{\tabcolsep}{6pt}
-\begin{tabular}{@{}c|cccc@{}}
+\begin{tabular}{@{}c|cc|cc|cc|cc@{}}
 \toprule
-Состояние & \(a\) & \(b\) & \(c\) & \(d\) \\
+\multicolumn{1}{c|}{Текущее} & \multicolumn{2}{c|}{Кнопка \(a\)} & \multicolumn{2}{c|}{Кнопка \(b\)} & \multicolumn{2}{c|}{Кнопка \(c\)} & \multicolumn{2}{c}{Кнопка \(d\)} \\
+состояние & \(s'\) & \(z\) & \(s'\) & \(z\) & \(s'\) & \(z\) & \(s'\) & \(z\) \\
 \midrule
 \ReportTransitionRows
 \bottomrule
 \end{tabular}
 \end{table}
 
-В двоичной таблице для тех же переходов указаны коды следующего состояния и команды. В каждой ячейке сначала записан код состояния, затем код команды. Биты идут от старшего к младшему.
+\Needspace{19\baselineskip}
+В таблице~\ref{tab:binary-transitions} для тех же переходов приведены код следующего состояния \(Q\) и код выходной команды \(y\). Биты каждого кода записаны от старшего к младшему.
 
 \begin{table}[H]
 \centering
-\caption{Двоичная таблица переходов и выходов при \(p=1\)}
+\caption{Двоичная таблица переходов и выходов}
 \label{tab:binary-transitions}
 \small
-\setlength{\tabcolsep}{7pt}
-\begin{tabular}{@{}c|cccc@{}}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}c|cc|cc|cc|cc@{}}
 \toprule
-Код \(q_3q_2q_1q_0\) & \(x_1x_0=00\) & \(x_1x_0=01\) & \(x_1x_0=10\) & \(x_1x_0=11\) \\
+Код текущего & \multicolumn{2}{c|}{\(x_1x_0=00\)} & \multicolumn{2}{c|}{\(x_1x_0=01\)} & \multicolumn{2}{c|}{\(x_1x_0=10\)} & \multicolumn{2}{c}{\(x_1x_0=11\)} \\
+состояния \(q_3q_2q_1q_0\) & \(Q\) & \(y\) & \(Q\) & \(y\) & \(Q\) & \(y\) & \(Q\) & \(y\) \\
 \midrule
 \ReportBinaryTransitionRows
 \bottomrule
@@ -145,7 +147,7 @@ S &= \{S_0,S_1,S_2,S_3,S_4,S_5,S_6,S_7,S_8,S_9,S_{10},S_{11},S_{12},S_{13},S_{14
 
 \subsubsection{Импульсные микрокоманды}
 
-Импульсная микрокоманда действует один такт. Сигнал \(I_j\) активен при выдаче команды \(z_j\). Условия выдачи при \(p=1\) приведены в таблице~\ref{tab:impulse-conditions}. При \(z_0\) все импульсные сигналы равны нулю.
+Импульсная микрокоманда действует один такт. Сигнал \(I_j\) активен при выдаче команды \(z_j\). Условия выдачи по нажатию кнопок приведены в таблице~\ref{tab:impulse-conditions}. При \(z_0\) все импульсные сигналы равны нулю.
 
 \begin{table}[H]
 \centering
@@ -172,6 +174,31 @@ S &= \{S_0,S_1,S_2,S_3,S_4,S_5,S_6,S_7,S_8,S_9,S_{10},S_{11},S_{12},S_{13},S_{14
 \end{tabular}
 \end{table}
 
+\begingroup
+\small
+\setlength{\tabcolsep}{5pt}
+\newcommand{\ImpulseTruthHeader}{%
+  \(S\) & \(q_3q_2q_1q_0\) & \(x_1\) & \(x_0\) &
+  \(I_1\) & \(I_2\) & \(I_3\) & \(I_4\) & \(I_5\) & \(I_6\) &
+  \(I_7\) & \(I_8\) & \(I_9\) & \(I_{10}\) & \(I_{11}\) \\
+  \midrule
+}
+\begin{longtable}{@{}c|c|cc|*{11}{c}@{}}
+\caption{Таблица истинности импульсных микрокоманд}
+\label{tab:impulse-truth} \\
+\toprule
+\ImpulseTruthHeader
+\endfirsthead
+\multicolumn{15}{r}{Продолжение таблицы~\thetable} \\
+\toprule
+\ImpulseTruthHeader
+\endhead
+\bottomrule
+\endfoot
+\ImpulseTruthRows
+\end{longtable}
+\endgroup
+
 \Needspace{12\baselineskip}
 \subsubsection{Потенциальные микрокоманды}
 
@@ -182,62 +209,27 @@ S &= \{S_0,S_1,S_2,S_3,S_4,S_5,S_6,S_7,S_8,S_9,S_{10},S_{11},S_{12},S_{13},S_{14
 \caption{Потенциальные сигналы выбора показаний}
 \label{tab:level-signals}
 \small
-\begin{tabular}{@{}cP{.22\linewidth}P{.22\linewidth}P{.40\linewidth}@{}}
+\begin{tabular}{@{}cP{.26\linewidth}P{.49\linewidth}@{}}
 \toprule
-Сигнал & Источник показаний & Состояния & Функция \\
+Сигнал & Режим табло & Состояния \\
 \midrule
 \LevelSignalRows
 \bottomrule
 \end{tabular}
 \end{table}
 
+\begin{table}[H]
+\centering
+\caption{Таблица истинности потенциальных микрокоманд}
+\label{tab:potential-truth}
+\small
+\begin{tabular}{@{}c|c|cccc@{}}
+\toprule
+\(S\) & \(q_3q_2q_1q_0\) & \(L_1\) & \(L_2\) & \(L_3\) & \(L_4\) \\
+\midrule
+\PotentialTruthRows
+\bottomrule
+\end{tabular}
+\end{table}
 
-\subsection{Минимизация функций}
-
-На вход программируемой логической матрицы (PLA) подаются семь битов в порядке
-\[
-u=(q_3,q_2,q_1,q_0,p,x_1,x_0).
-\]
-Для каждого \(i\in\{0,1,2,3\}\) бит следующего состояния равен \(Q_i=F_i(u)\), а бит команды равен \(y_i=Y_i(u)\). Здесь \(F_i\) и \(Y_i\) --- булевы функции, \(Q_i\) и \(y_i\) --- их значения.
-
-Через \(F_i^{(1)}\) и \(Y_i^{(1)}\) обозначены выражения для битов следующего состояния и команды при \(p=1\). При \(p=0\) команда равна \(z_0\), состояние сохраняется. Исключение составляет код \(1111\), для которого все выходные биты равны нулю при любом \(p\). Поэтому для \(i\in\{0,1,2,3\}\)
-\[
- F_i(u)=\bar p\,q_i\,\overline{q_3q_2q_1q_0}\lor pF_i^{(1)},\qquad
- Y_i(u)=pY_i^{(1)}.
-\]
-
-На картах при \(p=1\) строки задают \(q_3q_2q_1\), столбцы --- \(q_0x_1x_0\). Карты построены в Sublime Tools~\cite{sublime-karnaugh}. Например, \(S_7\) и кнопке \(a\) соответствуют строка \(011\) и столбец \(100\). Переход ведёт в \(S_8\) с кодом \(1000\), поэтому в этой клетке карты \(F_3^{(1)}\) стоит единица (рисунок~\ref{fig:karnaugh-F3}).
-
-При \(p=1\) для каждого из восьми выходных битов выбрана ДНФ с минимальным числом слагаемых, а при равенстве --- с минимальным числом литералов. Функции \(F_i(u)\) и \(Y_i(u)\) сверены с таблицей PLA на всех 128 адресах.
-
-\clearpage
-\input{generated/pressed_functions}
-\input{chapters/karnaugh_figures}
-
-\clearpage
-\subsubsection*{Биты кода команды}
-
-Карты для битов команды строятся по тем же адресам. Например, все единицы карты \(Y_3^{(1)}\) на рисунке~\ref{fig:karnaugh-Y3} соответствуют кнопке \(b\).
-
-\KarnaughFigure{Y}{3}{y3}{57bp 113bp 67bp 7bp}
-\KarnaughFigure{Y}{2}{y2}{187bp 143bp 201bp 6bp}
-
-\clearpage
-\KarnaughFigure{Y}{1}{y1}{100bp 125bp 132bp 1bp}
-\KarnaughFigure{Y}{0}{y0}{183bp 142bp 188bp 5bp}
-
-\subsubsection*{Итоговые функции битов состояния и команды}
-
-В формулах ниже записаны итоговые функции \(F_i(u)\) и \(Y_i(u)\) для всех входов PLA.
-\input{generated/minimized_functions}
-
-\subsubsection*{Функции импульсных микрокоманд}
-
-{\small
-\setlength{\abovedisplayskip}{5pt}
-\setlength{\belowdisplayskip}{5pt}
-\setlength{\abovedisplayshortskip}{4pt}
-\setlength{\belowdisplayshortskip}{4pt}
-\input{generated/minimized_commands}
-}
-
+\input{chapters/minimization}

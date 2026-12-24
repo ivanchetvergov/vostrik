@@ -134,7 +134,7 @@ def latex_equation(label, terms):
     products = [latex_term(term, " ") for term in terms]
     chunks = [products[index : index + 3] for index in range(0, len(products), 3)]
     lines = [r" \lor ".join(chunk) for chunk in chunks]
-    joined = r" \\ &\lor ".join(lines)
+    joined = r" \lor{} \\ &{}\lor ".join(lines)
     symbol, subscript = label.split("_", 1)
     return (rf"\begin{{equation}}\begin{{split}}{symbol}_{{{subscript}}}(u) &= {joined}"
             rf"\end{{split}}\label{{eq:{label}}}\end{{equation}}")
@@ -227,16 +227,17 @@ def pressed_equation(label, terms):
     """Typeset the minimum cover of the six-variable restriction to p=1."""
     symbol, subscript = label.split("_", 1)
     products = [latex_term(term, " ", SLICE_VARIABLES) for term in terms]
-    lines = [r" \lor ".join(products[i:i + 2]) for i in range(0, len(products), 2)]
-    formula = r" \\ &\lor ".join(lines)
-    return rf"\[\begin{{aligned}}{symbol}_{{{subscript}}}^{{(1)}} &= {formula}\end{{aligned}}\]"
+    lines = [r" \lor ".join(products[i:i + 4]) for i in range(0, len(products), 4)]
+    formula = r" \lor{} \\ &{}\lor ".join(lines)
+    return rf"\[\begin{{aligned}}{symbol}_{{{subscript}}} &= {formula}\end{{aligned}}\]"
 
 
-def study_tables(rows):
-    """Prepare the transition grid and the worked Karnaugh map."""
+def study_tables(rows, impulse_equations):
+    """Prepare the report tables and the worked Karnaugh map for the supplement."""
     supp_transitions = []
     transitions = []
     binary_transitions = []
+    impulse_rows = []
     for state, outcomes in clock.TRANSITIONS.items():
         state_label = rf"\(S_{{{state}}}\)"
         supp_values = [state_label, rf"\texttt{{{state:04b}}}"]
@@ -244,17 +245,23 @@ def study_tables(rows):
             rf"\(S_{{{next_state}}}/z_{{{command}}}\)" for next_state, command in outcomes
         )
         supp_transitions.append(" & ".join(supp_values) + r" \\")
+        state_code = rf"\texttt{{{state:04b}}}"
         values = [state_label]
-        values.extend(
-            rf"\(S_{{{next_state}}}/z_{{{command}}}\)" for next_state, command in outcomes
-        )
+        binary_values = [state_code]
+        for button, (next_state, command) in zip(clock.BUTTONS, outcomes):
+            values.extend((rf"\(S_{{{next_state}}}\)", rf"\(z_{{{command}}}\)"))
+            binary_values.extend((rf"\texttt{{{next_state:04b}}}", rf"\texttt{{{command:04b}}}"))
+            button_bits = f"{clock.BUTTON_CODE[button]:02b}"
+            signals = [str(int(command == index)) for index in range(1, 12)]
+            first_button = button == clock.BUTTONS[0]
+            last_button = button == clock.BUTTONS[-1]
+            impulse_values = [state_label if first_button else "", state_code, *button_bits, *signals]
+            row_end = r" \\" if last_button else r" \\*"
+            impulse_rows.append(" & ".join(impulse_values) + row_end)
+        impulse_rows.append(r"\midrule")
         transitions.append(" & ".join(values) + r" \\")
-        binary_values = [rf"\texttt{{{state:04b}}}"]
-        binary_values.extend(
-            rf"\texttt{{{next_state:04b}/{command:04b}}}"
-            for next_state, command in outcomes
-        )
         binary_transitions.append(" & ".join(binary_values) + r" \\")
+    impulse_rows.pop()
 
     selectors = []
     level_rows = []
@@ -268,8 +275,8 @@ def study_tables(rows):
             assert any(value_of(term, value) for term in terms) == (value // 8 in states)
         expression = r" \lor ".join(latex_term(term, " ") for term in terms)
         state_list = ",".join(f"S_{{{state}}}" for state in sorted(states))
-        level_rows.append(rf"\(L_{index}\) & {source} & \({state_list}\) & \({expression}\) \\")
-        level_equations.append(rf"L_{index} &= {expression}")
+        level_rows.append(rf"\(L_{index}\) & {source} & \({state_list}\) \\")
+        level_equations.append(rf"    & L_{index} = {expression}, &&")
         selectors.append(
             rf"\(L_{index}\) & \texttt{{{signal.replace('_', r'\_')}}} & "
             rf"\({state_list}\) & \({expression}\) \\"
@@ -283,12 +290,19 @@ def study_tables(rows):
         y3_minterms, minimum_cover(y3_minterms),
         corner=r"\footnotesize $q_3q_2/q_1q_0$", scale="x=13mm,y=-5.2mm",
     )
+    potential_rows = [
+        " & ".join((rf"\(S_{{{state}}}\)", rf"\texttt{{{code}}}", *bits)) + r" \\"
+        for state, (code, bits) in enumerate(clock.mode_selector_rows()[:clock.STATE_COUNT])
+    ]
     sections = {
         "SuppTransitionRows": "\n".join(supp_transitions),
         "ReportTransitionRows": "\n".join(transitions),
         "ReportBinaryTransitionRows": "\n".join(binary_transitions),
         "SuppSelectors": "\n".join(selectors),
         "LevelSignalRows": "\n".join(level_rows),
+        "ImpulseTruthRows": "\n".join(impulse_rows),
+        "PotentialTruthRows": "\n".join(potential_rows),
+        "ReportImpulseEquations": (r" \\" + "\n").join(impulse_equations),
         "LevelSignalEquations": (r" \\" + "\n").join(level_equations),
         "SuppYThreeMap": y3_grid,
     }
@@ -313,9 +327,10 @@ def main():
         terms = minimum_cover(minterms)
         pressed_minterms = {pressed_address(value) for value in minterms if value & PRESS_BIT}
         pressed_terms = minimum_cover(pressed_minterms, len(SLICE_VARIABLES))
-        key = label.replace("_", "")
+        map_label = label.replace("F_", "Q_").replace("Y_", "y_")
+        key = map_label.replace("_", "")
         pressed_equations.append(
-            rf"\expandafter\def\csname Pressed{key}\endcsname{{{pressed_equation(label, pressed_terms)}}}"
+            rf"\expandafter\def\csname Pressed{key}\endcsname{{{pressed_equation(map_label, pressed_terms)}}}"
         )
         for address, result in rows:
             value = int(address, 2)
@@ -332,6 +347,7 @@ def main():
         print(f"{label}: {len(terms)} product terms, {literal_count} literals")
 
     command_equations = []
+    impulse_equations = []
     for command in range(1, 12):
         minterms = {int(address, 2) for address, result in rows if int(result[4:], 2) == command}
         terms = minimum_cover(minterms)
@@ -340,6 +356,13 @@ def main():
             assert actual == (int(result[4:], 2) == command)
         expression = r" \lor ".join(latex_term(term, " ") for term in terms)
         command_equations.append(rf"I_{{{command}}}(u) &= {expression}")
+        assert all(value & PRESS_BIT for value in minterms)
+        pressed_minterms = {pressed_address(value) for value in minterms}
+        pressed_terms = minimum_cover(pressed_minterms, len(SLICE_VARIABLES))
+        for value in range(1 << len(SLICE_VARIABLES)):
+            assert any(value_of(term, value) for term in pressed_terms) == (value in pressed_minterms)
+        pressed_expression = r" \lor ".join(latex_term(term, " ", SLICE_VARIABLES) for term in pressed_terms)
+        impulse_equations.append(rf"    & I_{{{command}}} = {pressed_expression}, &&")
 
     output = Path(__file__).parents[1] / "report" / "generated" / "minimized_functions.tex"
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -360,7 +383,7 @@ def main():
         )) + "\n",
         encoding="utf-8",
     )
-    output.with_name("supp_tables.tex").write_text(study_tables(rows), encoding="utf-8")
+    output.with_name("supp_tables.tex").write_text(study_tables(rows, impulse_equations), encoding="utf-8")
     print(f"Wrote {output}, minimized_commands.tex and pressed_functions.tex")
 
 
