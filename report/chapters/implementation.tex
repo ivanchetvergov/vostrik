@@ -1,0 +1,372 @@
+\clearpage
+\section{Схемотехническая реализация}
+
+\subsection{Структурная схема часов}
+
+На рисунке~\ref{fig:structure} показаны связи автомата с исполнительными блоками. Преобразователь нажатий выдаёт код \(x_1x_0\) и признак \(p\). Матрица \(F\) вычисляет код следующего состояния \(Q\) и код команды \(y\).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,trim=22bp 20bp 24bp 23bp,clip]{figures/clock45-structure-adapted.pdf}
+\caption{Общая структурная схема часов}
+\label{fig:structure}
+\end{figure}
+
+Элемент памяти (ЭП) хранит коды текущего состояния \(q\), предыдущего состояния \(q_{\text{пр}}\) и команды \(y\). Формирователь команд расшифровывает \(y\) и передаёт команду нужному блоку. Блок \(F_L\) формирует по \(q\) сигналы \(L_1,L_2,L_3,L_4\) для выбора показаний.
+
+Входы мультиплексора \(I_1\)–\(I_{30}\) сгруппированы по шесть на источник. Шесть выходов \(J_1\)–\(J_6\) передают коды цифр индикаторным преобразователям (ИП). Делитель формирует секундный шаг, а звуковой блок управляет зуммером.
+
+\Needspace{8\baselineskip}
+\subsection{Интерфейс часов}
+
+На панели часов (рисунок~\ref{fig:clock-main}) слева расположены кнопки \(a,b,c,d\), тактовый генератор и кнопка сброса. Шесть верхних индикаторов показывают часы, минуты и секунды. Справа светодиоды показывают режим табло, ход счётчиков, состояние будильника и сигнал раз в 15 минут. Под блоком «Функциональная схема» находятся номер состояния автомата и номер мелодии будильника.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.36\textheight,keepaspectratio]{figures/clock45-panel.png}
+\caption{Основное время 12:34:04}
+\label{fig:clock-main}
+\end{figure}
+
+Сброс переводит устройство в \(S_0\) и устанавливает время 00:00:00. В этом режиме кнопка \(a\) открывает установку времени, \(b\) --- второй пояс, \(c\) --- секундомер, \(d\) --- будильник. Чтобы часы шли, в Logisim-Evolution включают тактирование с частотой 64 Гц. Удержание кнопки даёт одно нажатие. Для повторного действия кнопку нужно отпустить.
+
+\Needspace{16\baselineskip}
+\subsection{Устройство управления}
+
+На листе \texttt{SystemCore} управляющие сигналы передаются между блоками по туннелям (рисунок~\ref{fig:core-overview}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.46\textheight,keepaspectratio]{figures/clock45-systemcore.png}
+\caption{Соединения функциональных блоков часов}
+\label{fig:core-overview}
+\end{figure}
+
+Управляющие цепи собраны на листе \texttt{ClockLogic} в Logisim-Evolution~\cite{logisim} (рисунок~\ref{fig:clock-logic}). Назначение узлов приведено в таблице~\ref{tab:circuits}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/clock45-logic.png}
+\caption{Фиксация нажатий, кодирование и тактирование функциональной схемы}
+\label{fig:clock-logic}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Основные узлы функциональной схемы}
+\label{tab:circuits}
+\small
+\begin{tabular}{@{}P{0.28\linewidth}P{0.62\linewidth}@{}}
+\toprule
+Узел & Назначение \\
+\midrule
+Панель часов & Принимает нажатия и показывает цифры и режим работы. \\
+Входные цепи и делитель & Фиксируют нажатия, кодируют кнопки и формируют секундный шаг. \\
+Устройство управления & Определяет следующее состояние и выдаёт команды остальным блокам. \\
+Основные часы и редактор & Ведут счёт, сохраняют установленное время, останавливают и возобновляют ход. \\
+Второй пояс и секундомер & Вычисляют время со смещением и ведут отдельный отсчёт. \\
+Будильник, звук и выбор показаний & Хранят уставку, формируют звуковой сигнал и выбирают источник цифр для табло. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Фиксатор запоминает нажатия до ближайшего фронта тактового сигнала. Если зафиксировано несколько нажатий, кодировщик выбирает кнопку с наибольшим приоритетом в порядке \(d,c,b,a\). PLA вычисляет следующее состояние и команду по входному слову \(u\) (рисунок~\ref{fig:controller-logisim}). По фронту три регистра сохраняют новое состояние, команду и прежнее состояние. Фиксатор очищает биты нажатий.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/controller_logisim.png}
+\caption{PLA и регистры управляющего автомата}
+\label{fig:controller-logisim}
+\end{figure}
+
+\subsubsection{Выполнение команды сохранения времени}
+
+Из \(S_5\) по кнопке \(a\) PLA выдаёт \(S_0/z_4\) (таблица~\ref{tab:transitions}). По ближайшему фронту контроллер записывает новое состояние, команду и прежнее состояние. Пара \((S_5,z_4)\) активирует вход сброса секунд и подаёт данные редактора на входы регистров часов и минут. Эти регистры принимают данные по следующему фронту. Из \(S_8\) или \(S_{10}\) команда \(z_4\) разрешает ход основных часов без загрузки редактора.
+
+\subsection{Тактовый генератор}
+
+При частоте симуляции 64 Гц Logisim выполняет 64 полутакта в секунду. Генератор переключает уровень на каждом полутакте, поэтому за секунду возникает 32 нарастающих фронта. Делитель считает фронты по модулю 32. Значение 31 формирует разрешение на ближайший фронт, на котором работающие счётчики прибавляют секунду (рисунок~\ref{fig:cadence-logisim}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/clock45-cadence.png}
+\caption{Регистр фазы и формирование секундного разрешения}
+\label{fig:cadence-logisim}
+\end{figure}
+
+\subsection{Блок подсчёта времени}
+
+\subsubsection{Первый часовой пояс}
+
+Основное время хранится в шести четырёхбитных регистрах. Каждый хранит одну цифру в двоично-десятичном коде (BCD). Единицы секунд и минут считают по модулю 10, десятки --- по модулю 6. При переполнении разряда перенос разрешает шаг следующего. Счёт часов ограничен значениями 00--23. Следующий секундный шаг после 23:59:59 даёт 00:00:00. На рисунке~\ref{fig:main-bank} показаны регистры секунд и таблицы следующего значения и переноса.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/clock45-main-bank.png}
+\caption{Фрагмент счётчика основного времени с регистрами секунд}
+\label{fig:main-bank}
+\end{figure}
+
+\subsubsection{Установка и запуск основного времени}
+
+При входе \(z_1\) копирует часы и минуты в редактор. Табло показывает редактируемое время с секундами 00. Основной счётчик в это время продолжает ход. Нажатие \(b\) в поле минут переводит автомат в ветвь \(S_6,S_7\). Даже если пользователь прокрутит цифру до прежнего значения, выход из \(S_7\) по \(a\) сохранит время, обнулит секунды и остановит часы.
+
+Редактор времени по команде \(z_2\) увеличивает выбранную цифру. Её определяет состояние, которое автомат записал вместе с командой. Например, после первого \(b\) из \(S_4\) это \(S_6\), то есть десятки минут. Декодирование показано на рисунке~\ref{fig:timeeditor-logic}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.88\linewidth,height=.24\textheight,keepaspectratio]{figures/clock45-timeeditor-fragment.png}
+\caption{Выбор разряда для приращения по команде \(z_2\)}
+\label{fig:timeeditor-logic}
+\end{figure}
+
+На рисунке~\ref{fig:clock-edit} автомат в \(S_7\), где кнопка \(b\) меняет единицы минут. Кнопка \(a\) сохраняет 12:34:00 и останавливает часы (рисунок~\ref{fig:clock-paused}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.36\textheight,keepaspectratio]{figures/clock45-edit.png}
+\caption{Установка времени в состоянии \(S_7\)}
+\label{fig:clock-edit}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.36\textheight,keepaspectratio]{figures/clock45-paused.png}
+\caption{Часы остановлены после установки минут}
+\label{fig:clock-paused}
+\end{figure}
+
+\subsubsection{Второй часовой пояс}
+
+Во втором поясе меняются только часы. При основном часе \(h\) и смещении \(\Delta h\) экран показывает
+\[
+ h_{\mathrm{пояс}}=(h+\Delta h)\bmod24.
+\]
+Смещение задаётся целым числом часов от 0 до 23. Каждое нажатие \(b\) во втором поясе прибавляет час к смещению (команда \(z_{11}\)). После 23 часов смещение снова равно нулю. Примеры вычисления приведены в таблице~\ref{tab:timezone-cases}.
+
+\begin{table}[H]
+\centering
+\caption{Примеры показаний второго часового пояса}
+\label{tab:timezone-cases}
+\small
+\begin{tabular}{@{}ccc@{}}
+\toprule
+Основное время & Смещение & Второй пояс \\
+\midrule
+08:15:20 & 3 часа & 11:15:20 \\
+23:30:00 & 2 часа & 01:30:00 \\
+02:10:00 & 21 час & 23:10:00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Две логические матрицы вычисляют единицы и десятки часов второго пояса (рисунок~\ref{fig:zone-logic}). Обе получают час основного времени и текущее смещение. На рисунке~\ref{fig:clock-zone} сдвиг на час даёт 13:34:06 при основном времени 12:34:06.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.76\linewidth,height=.30\textheight,keepaspectratio]{figures/clock45-secondzone-fragment.png}
+\caption{Вычисление часа второго пояса по модулю 24}
+\label{fig:zone-logic}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.36\textheight,keepaspectratio]{figures/clock45-zone.png}
+\caption{Второй пояс со смещением на один час}
+\label{fig:clock-zone}
+\end{figure}
+
+\subsection{Секундомер}
+
+Секундомер использует шесть собственных BCD-разрядов. Команда \(z_5\) сбрасывает и останавливает счёт, \(z_6\) запускает счёт, \(z_7\) останавливает его.
+
+Регистр хода разрешает счётчику принимать секундные импульсы (рисунок~\ref{fig:stopwatch-logic}). На рисунке~\ref{fig:clock-stopwatch} секундомер идёт и показывает 00:00:06.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.30\textheight,keepaspectratio]{figures/clock45-stopwatch-fragment.png}
+\caption{Управление запуском, паузой и сбросом секундомера}
+\label{fig:stopwatch-logic}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.36\textheight,keepaspectratio]{figures/clock45-stopwatch.png}
+\caption{Секундомер после запуска}
+\label{fig:clock-stopwatch}
+\end{figure}
+
+\subsection{Будильник}
+
+\subsubsection{Уставка и включение}
+
+Регистры будильника хранят часы и минуты уставки, номер мелодии и признак включения. По \(z_9\) меняется выбранное поле, по \(z_{10}\) выбирается следующая мелодия. Флаг включения меняется командой \(z_8\) (рисунок~\ref{fig:alarm-flag}). На рисунке~\ref{fig:clock-alarm} будильник включён на 07:02, выбрана вторая мелодия.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.85\linewidth,height=.30\textheight,keepaspectratio]{figures/clock45-alarm-fragment.png}
+\caption{Регистр флага включения будильника}
+\label{fig:alarm-flag}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.36\textheight,keepaspectratio]{figures/clock45-alarm.png}
+\caption{Будильник с уставкой 07:02 и мелодией 2}
+\label{fig:clock-alarm}
+\end{figure}
+
+\subsubsection{Совпадение с уставкой и выбор мелодии}
+
+Звуковой блок сравнивает текущее время с уставкой будильника. Звонок включается при совпадении, если секунды равны 00 и будильник включён. Регистр хранит флаг звонка до команды \(z_8\) или сброса. Пока флаг установлен, номер ноты меняется раз в секунду. Частоты в таблице~\ref{tab:melodies} указаны в герцах.
+
+\begin{table}[H]
+\centering
+\caption{Последовательности частот мелодий}
+\label{tab:melodies}
+\small
+\begin{tabular}{@{}cP{0.71\linewidth}@{}}
+\toprule
+Номер & Частоты восьми нот, Гц \\
+\midrule
+1 & 440, 440, 554, 440, 440, 554, 659, 554 \\
+2 & 659, 554, 659, 784, 659, 554, 440, 554 \\
+3 & 440, 554, 659, 784, 880, 784, 659, 554 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+На рисунке~\ref{fig:clock-ringing} будильник сработал в 00:01:00. Индикатор «Будильник звонит» загорелся. Для первой ноты на зуммер подаётся частота 440 Гц.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.36\textheight,keepaspectratio]{figures/clock45-ringing.png}
+\caption{Будильник сработал в 00:01}
+\label{fig:clock-ringing}
+\end{figure}
+
+\subsection{Сигнал раз в 15 минут}
+
+Сигнал \(H_{15}\) активен при ходе основных часов в минуты 00, 15, 30 или 45 на нулевой секунде. После общего сброса он разрешается с первого секундного шага. При непрерывном ходе сигнал длится одну секунду. Пока \(H_{15}=1\), зуммер получает частоту 880 Гц даже при одновременном звонке будильника.
+
+На рисунке~\ref{fig:clock-quarter} показано срабатывание сигнала при 00:15:00.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.30\textheight,keepaspectratio]{figures/clock45-quarter.png}
+\caption{Сигнал раз в 15 минут на рабочей панели}
+\label{fig:clock-quarter}
+\end{figure}
+
+\subsection{Звуковой выход}
+
+На рисунке~\ref{fig:sound-fragment} показаны регистр номера ноты, матрица выбора частоты и входы зуммера. Номер мелодии и номер ноты поступают на PLA частот. Отдельная цепь выбирает между этой частотой и сигналом времени.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.96\linewidth,height=.40\textheight,keepaspectratio]{figures/clock45-sound-fragment.png}
+\caption{Смена ноты, выбор частоты и выход на зуммер}
+\label{fig:sound-fragment}
+\end{figure}
+
+\subsection{Выбор показаний и табло}
+
+По состоянию автомата мультиплексоры выбирают, какие цифры подать на табло. Каждый из шести выходов передаёт BCD-код на свой семисегментный индикатор. Источники перечислены в таблице~\ref{tab:display-selection}.
+
+\begin{table}[H]
+\centering
+\caption{Показания табло в состояниях автомата}
+\label{tab:display-selection}
+\small
+\begin{tabular}{@{}P{0.22\linewidth}P{0.66\linewidth}@{}}
+\toprule
+Состояния & Показание \\
+\midrule
+\(S_0\) & Основные часы \(HH{:}MM{:}SS\). \\
+\(S_1\) & Часы второго пояса, минуты и секунды основного времени. \\
+\(S_2\)--\(S_7\) & Редактируемые часы и минуты. Секунды показывают 00, номер состояния указывает выбранный разряд. \\
+\(S_8\) & Сохранённое время, ход остановлен. \\
+\(S_9,S_{10}\) & Показание секундомера. \\
+\(S_{11}\)--\(S_{14}\) & Уставка будильника. Секунды показывают 00, номер мелодии выведен отдельно. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Мультиплексирование показаний}
+
+На вход цепочки поступает цифра основных часов. Ступени по сигналам \(L_1\)–\(L_4\) выбирают цифру второго пояса, редактора, секундомера или будильника. Цепочка для десятков часов показана на рисунке~\ref{fig:display-mux}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.30\textheight,keepaspectratio]{figures/clock45-screen-fragment.png}
+\caption{Выбор источника для десятков часов}
+\label{fig:display-mux}
+\end{figure}
+
+\subsubsection{Преобразование цифр и светодиоды}
+
+Каждый индикатор получает код цифры из четырёх битов и отображает значение от 0 до 9. Такие же индикаторы показывают две цифры номера состояния и одну цифру номера мелодии (рисунок~\ref{fig:readouts}). Светодиоды панели показывают источник данных, ход часов и секундомера, состояние будильника и сигнал раз в 15 минут.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.68\linewidth,height=.30\textheight,keepaspectratio]{figures/readouts.png}
+\caption{Индикаторы номера состояния и мелодии}
+\label{fig:readouts}
+\end{figure}
+
+\Needspace{22\baselineskip}
+\subsection{Оценка площади реализации}
+
+Число транзисторов на элемент взято из методических указаний~\cite[с.~16]{method} (таблица~\ref{tab:area-norms}).
+
+\begin{table}[H]
+\centering
+\caption{Количество транзисторов на элемент}
+\label{tab:area-norms}
+\small
+\begin{tabular*}{.80\linewidth}{@{\extracolsep{\fill}}lr@{}}
+\toprule
+Элемент & Количество транзисторов \\
+\midrule
+Инвертор & 4 \\
+И & 4 \\
+ИЛИ & 6 \\
+Исключающее И & 12 \\
+Исключающее ИЛИ & 10 \\
+D-триггер & 20 \\
+Счётчик на \(n\) двоичных разрядов & \(16n\) \\
+Индикаторный преобразователь & 400 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Скрипт \texttt{estimate\_area.py} строит ДНФ по таблицам всех \ClockPlaCount{} PLA и раскладывает их на двухвходовые элементы И и ИЛИ. Общие промежуточные выражения внутри каждой матрицы вычисляются один раз. Матрицам нужны \ClockPlaNotCount{} инверторов, \ClockPlaAndCount{} элементов И и \ClockPlaOrCount{} элементов ИЛИ.
+
+В \ClockMuxCount{} мультиплексорах \ClockMuxBits{} битовых каналов. Для каждого канала учтены два элемента И и один ИЛИ, для каждого мультиплексора --- один инвертор. \ClockRegisterBits{} разрядов регистров посчитаны как D-триггеры. Счётчики уже учтены в регистрах и PLA. Для табло посчитаны \ClockDisplayCount{} индикаторных преобразователей.
+
+Количество элементов и итоговый расход транзисторов приведены в таблице~\ref{tab:area}.
+
+\begin{table}[H]
+\centering
+\caption{Оценка транзисторного состава схемы}
+\label{tab:area}
+\small
+\begin{tabular*}{.80\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Элемент & Количество & На элемент & Всего \\
+\midrule
+Инвертор & \ClockNotCount & 4 & \ClockNotTotal \\
+И & \ClockAndCount & 4 & \ClockAndTotal \\
+ИЛИ & \ClockOrCount & 6 & \ClockOrTotal \\
+D-триггер & \ClockRegisterBits & 20 & \ClockRegisterTotal \\
+Индикаторный преобразователь & \ClockDisplayCount & 400 & \ClockDisplayTotal \\
+\midrule
+Итого & & & \ClockTransistorTotal \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+При плотности \(\rho=1000\) транзисторов на мм\(^2\) получаем
+\[
+ S_{\text{кр}}=\frac{N_T}{\rho}=\frac{\ClockTransistorTotal}{1000}=\ClockAreaResult\;\text{мм}^2 \approx \ClockAreaRounded\;\text{мм}^2.
+\]

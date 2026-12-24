@@ -1,0 +1,12 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+report/build/
+report/main.aux
+report/main.log
+report/main.out
+report/main.toc
+report/supp.aux
+report/supp.log
+report/supp.out
+report/supp.toc

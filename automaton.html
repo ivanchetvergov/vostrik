@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Управляющий автомат часов · вариант 45</title>
+<style>
+  :root { color-scheme: light; --ink: #18263a; --muted: #506078; --line: #ccd5e0; --accent: #164fa5; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f3f5f8; color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 1400px; padding: 42px 22px; margin: auto; }
+  h1, h2, p { margin: 0; }
+  h1 { font-size: clamp(26px, 4.5vw, 42px); line-height: 1.15; margin: 8px 0 14px; }
+  h2 { font-size: 20px; }
+  .variant, .note { color: var(--muted); }
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 16px; }
+  kbd { border: 1px solid #aebbc9; border-radius: 5px; background: #fff; padding: 1px 7px; font-size: 1em; }
+  section { margin-top: 16px; background: #fff; border: 1px solid var(--line); border-radius: 13px; padding: 16px 20px; }
+  section .note { margin-top: 5px; }
+  .diagram { overflow-x: auto; }
+  .diagram:focus-visible { outline: 2px solid var(--accent); }
+  svg { width: 100%; min-width: 1380px; height: auto; display: block; }
+  .edge { stroke: #43546b; stroke-width: 1.65; fill: none; }
+  .mode { stroke: var(--accent); }
+  .label { fill: var(--ink); paint-order: stroke; stroke: white; stroke-width: 7px; stroke-linejoin: round; }
+  .label.mode { fill: var(--accent); stroke: white; }
+  .node { fill: #fff; stroke: #43546b; stroke-width: 1.7; }
+  .screen { fill: #edf3fc; stroke: var(--accent); }
+  .state { fill: var(--ink); font: 600 20px system-ui, sans-serif; }
+  .name { fill: var(--muted); font: 15px system-ui, sans-serif; paint-order: stroke; stroke: #fff; stroke-width: 5px; }
+  .group { fill: var(--muted); font: 600 16px system-ui, sans-serif; }
+  .signal-flow { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; padding: 14px; border: 1px solid #d8e1ec; border-radius: 10px; background: #f7f9fc; text-align: center; }
+  .signal-flow div { display: grid; gap: 2px; }
+  .signal-flow small { color: var(--muted); }
+  .signal-flow .arrow { color: var(--accent); font-size: 21px; font-weight: 700; }
+  .signal-flow.secondary { background: #fff; }
+  dl { margin: 12px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; }
+  dt { font-weight: 650; }
+  dd { margin: 0; }
+  @media (max-width: 600px) { main { padding: 24px 12px; } section { padding: 12px; } }
+  @media print { body, section { background: #fff; } main { padding: 0; } section { break-inside: avoid; } svg { min-width: 0; } }
+</style>
+<main>
+  <header>
+    <p class="variant">Лабораторная работа № 2 · вариант 45 (111103122)</p>
+    <h1>Управляющий автомат часов</h1>
+    <p>Начальное состояние — S₀. Подпись <strong>b / z₂</strong> в режиме настройки означает: нажать b и увеличить выбранную цифру времени.</p>
+    <div class="buttons" aria-label="Кнопки управления">
+      <span><kbd>a</kbd> настройка времени / следующий разряд</span>
+      <span><kbd>b</kbd> второй пояс / изменение значения</span>
+      <span><kbd>c</kbd> секундомер</span>
+      <span><kbd>d</kbd> настройки будильника / отключение сигнала</span>
+    </div>
+  </header>
+
+  <section>
+    <h2 id="graph-title">Граф переходов</h2>
+    <div class="diagram" tabindex="0" role="region" aria-labelledby="graph-title" id="graph"></div>
+    <div class="signal-flow" role="group" aria-label="Автоматический четвертной сигнал H равно 2">
+      <div><strong>Секундный такт τ</strong><small>идёт независимо от экрана</small></div>
+      <span class="arrow" aria-hidden="true">→</span>
+      <div><strong>Счётчики часов и секундомера</strong><small>секундомер считает только при запуске</small></div>
+      <span class="arrow" aria-hidden="true">→</span>
+      <div><strong>Сигнал H = 2</strong><small>на 00, 15, 30 и 45 минут; длительность 1 секунда</small></div>
+    </div>
+    <p class="note">Если сигнал H=2 совпал с будильником, звучит мелодия будильника. При срабатывании будильника открывается S₁₁; кнопка b отключает его и прекращает звонок.</p>
+    <p class="note">В S₁ кнопка b изменяет смещение второго пояса на час вперёд (по модулю 24), а a возвращает к основному времени. Для настройки основных часов состояния S₂ и S₃ отвечают за десятки и единицы часов. S₄ и S₅ — настройка минут до их изменения; S₆ и S₇ — те же позиции после изменения минут. Если минуты не меняли, выход из S₅ сбрасывает секунды, но часы продолжают идти. Если минуты изменили, переход из S₇ ведёт в S₈: основные часы остановлены. Переход из S₈ в S₀ возобновляет их ход. Секундомер находится в покое в S₉ и считает в S₁₀. Переход из S₁₀ в S₉ по b сохраняет показание, а по a сбрасывает его. Секундомер продолжает считать в фоне, когда открыт другой экран. В будильнике задаются часы, минуты и мелодия.</p>
+  </section>
+
+  <section>
+    <h2>Выходы автомата</h2>
+    <dl>
+      <dt>z₀</dt><dd>Без изменений.</dd>
+      <dt>z₁</dt><dd>Загрузить текущее время в редактор; основные часы продолжают ход.</dd>
+      <dt>z₂</dt><dd>Увеличить выбранную цифру часов или минут.</dd>
+      <dt>z₃</dt><dd>Сохранить основные часы, сбросить секунды в 00 и остановить ход.</dd>
+      <dt>z₄</dt><dd>Запустить основные часы.</dd>
+      <dt>z₅</dt><dd>Сбросить секундомер.</dd>
+      <dt>z₆</dt><dd>Запустить или продолжить секундомер.</dd>
+      <dt>z₇</dt><dd>Остановить секундомер с сохранением показания.</dd>
+      <dt>z₈</dt><dd>Переключить будильник; при звонке отключить сигнал.</dd>
+      <dt>z₉</dt><dd>Увеличить выбранное значение времени будильника.</dd>
+      <dt>z₁₀</dt><dd>Перейти к следующему номеру мелодии.</dd>
+      <dt>z₁₁</dt><dd>Увеличить разницу второго часового пояса на час.</dd>
+    </dl>
+    <p class="note">Назначение выходов разделено по действию: z₂ меняет цифры времени, z₈ включает и отключает будильник, z₁₀ выбирает мелодию, z₁₁ меняет смещение второго пояса.</p>
+  </section>
+</main>
+<script>
+  const ns = 'http://www.w3.org/2000/svg';
+  const name = ['Основное время · HH:MM:SS', 'Время во втором часовом поясе',
+    'Десятки часов', 'Единицы часов', 'Десятки минут · не меняли', 'Единицы минут · не меняли',
+    'Десятки минут · меняли', 'Единицы минут · меняли',
+    'Основные часы · остановлены', 'Секундомер · покой', 'Секундомер · считает',
+    'Будильник', 'Часы будильника', 'Минуты будильника', 'Мелодия будильника'];
+  const sub = (n) => String(n).replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[d]);
+  const cmd = (button, output) => `${button} / z${sub(output)}`;
+  const radius = 24;
+  const positions = [
+    [170, 470], [170, 245], [430, 140], [660, 140], [900, 140],
+    [1130, 140], [900, 360], [1130, 360], [430, 480], [680, 480],
+    [680, 680], [430, 830], [670, 830], [910, 830], [1150, 830],
+  ];
+
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 1380 940');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', 'Граф автомата из 15 состояний S₀–S₁₄: основной экран, второй пояс, настройка часов, секундомер и будильник.');
+  document.getElementById('graph').append(svg);
+
+  function add(tag, attributes, content, parent = svg) {
+    const el = document.createElementNS(ns, tag);
+    for (const [key, value] of Object.entries(attributes)) el.setAttribute(key, value);
+    if (content) el.textContent = content;
+    parent.append(el);
+    return el;
+  }
+
+  const defs = add('defs', {});
+  for (const [kind, color] of [['normal', '#43546b'], ['mode', '#164fa5']]) {
+    const arrow = add('marker', { id: `arrow-${kind}`, viewBox: '0 0 10 10', refX: 9,
+      refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto' }, '', defs);
+    add('path', { d: 'M 0 0 L 10 5 L 0 10 Z', fill: color }, '', arrow);
+  }
+
+  function edge(d, label, x, y, kind = 'normal') {
+    add('path', { d, class: `edge ${kind}`, 'marker-end': `url(#arrow-${kind})` });
+    if (label) add('text', { x, y, 'text-anchor': 'middle', class: `label ${kind}` }, label);
+  }
+
+  function next(from, to, label, kind) {
+    const [x1, y] = positions[from];
+    const [x2] = positions[to];
+    const offset = radius * Math.sign(x2 - x1);
+    edge(`M ${x1 + offset} ${y} H ${x2 - offset}`, label, (x1 + x2) / 2, y - 8, kind);
+  }
+
+  function loop(index, label) {
+    const [x, y] = positions[index];
+    edge(`M ${x - 14} ${y - 20} C ${x - 45} ${y - 66} ${x + 45} ${y - 66} ${x + 14} ${y - 20}`,
+      label, x, y - 60);
+  }
+
+  // Основной экран и выбор режима.
+  edge('M 170 446 V 269', cmd('b', 0), 126, 352, 'mode');
+  edge('M 194 245 C 300 245 300 470 194 470', cmd('a', 0), 286, 365, 'mode');
+  loop(1, [cmd('b', 11), cmd('c', 0), cmd('d', 0)].join(' · '));
+  edge('M 194 454 C 265 370 330 250 407 156', cmd('a', 1), 294, 292, 'mode');
+  edge('M 194 492 C 300 530 500 510 656 480', cmd('c', 5), 420, 520, 'mode');
+  edge('M 194 492 C 275 620 330 740 407 814', cmd('d', 0), 286, 665, 'mode');
+
+  // Основные часы: отдельные цифры, затем две ветки состояния минут.
+  for (const [from, to] of [[2, 3], [3, 4], [4, 5]]) next(from, to, cmd('a', 0));
+  for (const state of [2, 3, 6, 7]) loop(state, [cmd('b', 2), cmd('c', 0), cmd('d', 0)].join(' · '));
+  for (const state of [4, 5]) loop(state, [cmd('c', 0), cmd('d', 0)].join(' · '));
+  edge('M 900 164 V 336', cmd('b', 2), 850, 256);
+  edge('M 1130 164 V 336', cmd('b', 2), 1080, 256);
+  next(6, 7, cmd('a', 0));
+  edge('M 1130 164 C 1080 520 430 575 194 480', cmd('a', 4), 770, 548);
+  next(7, 8, cmd('a', 3));
+  edge('M 876 360 C 700 300 400 340 194 458', cmd('a', 4), 520, 324, 'mode');
+  loop(8, [cmd('b', 0), cmd('c', 0), cmd('d', 0)].join(' · '));
+
+  // Секундомер: S₉ — покой, S₁₀ — отсчёт.
+  edge('M 656 504 C 600 540 600 620 656 656', cmd('b', 6), 590, 580);
+  edge('M 680 656 V 504', cmd('b', 7), 735, 580);
+  edge('M 704 656 C 770 620 770 540 704 504', cmd('c', 5), 790, 580);
+  loop(9, [cmd('a', 0), cmd('d', 0)].join(' · '));
+  loop(10, cmd('d', 0));
+  edge('M 704 480 C 800 330 390 310 190 452', cmd('c', 0), 510, 344, 'mode');
+  edge('M 656 680 C 500 760 300 650 190 492', cmd('a', 4), 420, 700, 'mode');
+
+  // Будильник: включение, часы, минуты и мелодия.
+  loop(11, [cmd('b', 8), cmd('c', 0), cmd('d', 0)].join(' · '));
+  for (const [from, to] of [[11, 12], [12, 13], [13, 14]]) next(from, to, cmd('a', 0));
+  for (const state of [12, 13]) loop(state, [cmd('b', 9), cmd('c', 0), cmd('d', 0)].join(' · '));
+  loop(14, [cmd('b', 10), cmd('c', 0), cmd('d', 0)].join(' · '));
+  edge('M 1128 812 C 1020 670 540 530 194 480', cmd('a', 0), 700, 650);
+
+  add('text', { x: 775, y: 58, 'text-anchor': 'middle', class: 'group' }, 'Настройка основных часов');
+  add('text', { x: 790, y: 790, 'text-anchor': 'middle', class: 'group' }, 'Настройка будильника');
+
+  for (const [index, [x, y]] of positions.entries()) {
+    const isScreen = [0, 1, 8, 9, 10, 11].includes(index);
+    add('circle', { cx: x, cy: y, r: radius, class: isScreen ? 'node screen' : 'node' });
+    add('text', { x, y: y + 7, 'text-anchor': 'middle', class: 'state' }, 'S' + sub(index));
+    add('text', { x, y: y + 45, 'text-anchor': 'middle', class: 'name' }, name[index]);
+  }
+</script>
+</html>

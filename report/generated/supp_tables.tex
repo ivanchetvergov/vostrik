@@ -1,0 +1,128 @@
+\newcommand{\SuppTransitionRows}{%
+\(S_{0}\) & \texttt{0000} & \(S_{2}/z_{1}\) & \(S_{1}/z_{0}\) & \(S_{9}/z_{5}\) & \(S_{11}/z_{0}\) \\
+\(S_{1}\) & \texttt{0001} & \(S_{0}/z_{0}\) & \(S_{1}/z_{11}\) & \(S_{1}/z_{0}\) & \(S_{1}/z_{0}\) \\
+\(S_{2}\) & \texttt{0010} & \(S_{3}/z_{0}\) & \(S_{2}/z_{2}\) & \(S_{2}/z_{0}\) & \(S_{2}/z_{0}\) \\
+\(S_{3}\) & \texttt{0011} & \(S_{4}/z_{0}\) & \(S_{3}/z_{2}\) & \(S_{3}/z_{0}\) & \(S_{3}/z_{0}\) \\
+\(S_{4}\) & \texttt{0100} & \(S_{5}/z_{0}\) & \(S_{6}/z_{2}\) & \(S_{4}/z_{0}\) & \(S_{4}/z_{0}\) \\
+\(S_{5}\) & \texttt{0101} & \(S_{0}/z_{4}\) & \(S_{7}/z_{2}\) & \(S_{5}/z_{0}\) & \(S_{5}/z_{0}\) \\
+\(S_{6}\) & \texttt{0110} & \(S_{7}/z_{0}\) & \(S_{6}/z_{2}\) & \(S_{6}/z_{0}\) & \(S_{6}/z_{0}\) \\
+\(S_{7}\) & \texttt{0111} & \(S_{8}/z_{3}\) & \(S_{7}/z_{2}\) & \(S_{7}/z_{0}\) & \(S_{7}/z_{0}\) \\
+\(S_{8}\) & \texttt{1000} & \(S_{0}/z_{4}\) & \(S_{8}/z_{0}\) & \(S_{8}/z_{0}\) & \(S_{8}/z_{0}\) \\
+\(S_{9}\) & \texttt{1001} & \(S_{9}/z_{0}\) & \(S_{10}/z_{6}\) & \(S_{0}/z_{0}\) & \(S_{9}/z_{0}\) \\
+\(S_{10}\) & \texttt{1010} & \(S_{0}/z_{4}\) & \(S_{9}/z_{7}\) & \(S_{9}/z_{5}\) & \(S_{10}/z_{0}\) \\
+\(S_{11}\) & \texttt{1011} & \(S_{12}/z_{0}\) & \(S_{11}/z_{8}\) & \(S_{11}/z_{0}\) & \(S_{11}/z_{0}\) \\
+\(S_{12}\) & \texttt{1100} & \(S_{13}/z_{0}\) & \(S_{12}/z_{9}\) & \(S_{12}/z_{0}\) & \(S_{12}/z_{0}\) \\
+\(S_{13}\) & \texttt{1101} & \(S_{14}/z_{0}\) & \(S_{13}/z_{9}\) & \(S_{13}/z_{0}\) & \(S_{13}/z_{0}\) \\
+\(S_{14}\) & \texttt{1110} & \(S_{0}/z_{0}\) & \(S_{14}/z_{10}\) & \(S_{14}/z_{0}\) & \(S_{14}/z_{0}\) \\
+}
+
+\newcommand{\ReportTransitionRows}{%
+\(S_{0}\) & \(S_{2}/z_{1}\) & \(S_{1}/z_{0}\) & \(S_{9}/z_{5}\) & \(S_{11}/z_{0}\) \\
+\(S_{1}\) & \(S_{0}/z_{0}\) & \(S_{1}/z_{11}\) & \(S_{1}/z_{0}\) & \(S_{1}/z_{0}\) \\
+\(S_{2}\) & \(S_{3}/z_{0}\) & \(S_{2}/z_{2}\) & \(S_{2}/z_{0}\) & \(S_{2}/z_{0}\) \\
+\(S_{3}\) & \(S_{4}/z_{0}\) & \(S_{3}/z_{2}\) & \(S_{3}/z_{0}\) & \(S_{3}/z_{0}\) \\
+\(S_{4}\) & \(S_{5}/z_{0}\) & \(S_{6}/z_{2}\) & \(S_{4}/z_{0}\) & \(S_{4}/z_{0}\) \\
+\(S_{5}\) & \(S_{0}/z_{4}\) & \(S_{7}/z_{2}\) & \(S_{5}/z_{0}\) & \(S_{5}/z_{0}\) \\
+\(S_{6}\) & \(S_{7}/z_{0}\) & \(S_{6}/z_{2}\) & \(S_{6}/z_{0}\) & \(S_{6}/z_{0}\) \\
+\(S_{7}\) & \(S_{8}/z_{3}\) & \(S_{7}/z_{2}\) & \(S_{7}/z_{0}\) & \(S_{7}/z_{0}\) \\
+\(S_{8}\) & \(S_{0}/z_{4}\) & \(S_{8}/z_{0}\) & \(S_{8}/z_{0}\) & \(S_{8}/z_{0}\) \\
+\(S_{9}\) & \(S_{9}/z_{0}\) & \(S_{10}/z_{6}\) & \(S_{0}/z_{0}\) & \(S_{9}/z_{0}\) \\
+\(S_{10}\) & \(S_{0}/z_{4}\) & \(S_{9}/z_{7}\) & \(S_{9}/z_{5}\) & \(S_{10}/z_{0}\) \\
+\(S_{11}\) & \(S_{12}/z_{0}\) & \(S_{11}/z_{8}\) & \(S_{11}/z_{0}\) & \(S_{11}/z_{0}\) \\
+\(S_{12}\) & \(S_{13}/z_{0}\) & \(S_{12}/z_{9}\) & \(S_{12}/z_{0}\) & \(S_{12}/z_{0}\) \\
+\(S_{13}\) & \(S_{14}/z_{0}\) & \(S_{13}/z_{9}\) & \(S_{13}/z_{0}\) & \(S_{13}/z_{0}\) \\
+\(S_{14}\) & \(S_{0}/z_{0}\) & \(S_{14}/z_{10}\) & \(S_{14}/z_{0}\) & \(S_{14}/z_{0}\) \\
+}
+
+\newcommand{\ReportBinaryTransitionRows}{%
+\texttt{0000} & \texttt{0010/0001} & \texttt{0001/0000} & \texttt{1001/0101} & \texttt{1011/0000} \\
+\texttt{0001} & \texttt{0000/0000} & \texttt{0001/1011} & \texttt{0001/0000} & \texttt{0001/0000} \\
+\texttt{0010} & \texttt{0011/0000} & \texttt{0010/0010} & \texttt{0010/0000} & \texttt{0010/0000} \\
+\texttt{0011} & \texttt{0100/0000} & \texttt{0011/0010} & \texttt{0011/0000} & \texttt{0011/0000} \\
+\texttt{0100} & \texttt{0101/0000} & \texttt{0110/0010} & \texttt{0100/0000} & \texttt{0100/0000} \\
+\texttt{0101} & \texttt{0000/0100} & \texttt{0111/0010} & \texttt{0101/0000} & \texttt{0101/0000} \\
+\texttt{0110} & \texttt{0111/0000} & \texttt{0110/0010} & \texttt{0110/0000} & \texttt{0110/0000} \\
+\texttt{0111} & \texttt{1000/0011} & \texttt{0111/0010} & \texttt{0111/0000} & \texttt{0111/0000} \\
+\texttt{1000} & \texttt{0000/0100} & \texttt{1000/0000} & \texttt{1000/0000} & \texttt{1000/0000} \\
+\texttt{1001} & \texttt{1001/0000} & \texttt{1010/0110} & \texttt{0000/0000} & \texttt{1001/0000} \\
+\texttt{1010} & \texttt{0000/0100} & \texttt{1001/0111} & \texttt{1001/0101} & \texttt{1010/0000} \\
+\texttt{1011} & \texttt{1100/0000} & \texttt{1011/1000} & \texttt{1011/0000} & \texttt{1011/0000} \\
+\texttt{1100} & \texttt{1101/0000} & \texttt{1100/1001} & \texttt{1100/0000} & \texttt{1100/0000} \\
+\texttt{1101} & \texttt{1110/0000} & \texttt{1101/1001} & \texttt{1101/0000} & \texttt{1101/0000} \\
+\texttt{1110} & \texttt{0000/0000} & \texttt{1110/1010} & \texttt{1110/0000} & \texttt{1110/0000} \\
+}
+
+\newcommand{\SuppSelectors}{%
+\(L_1\) & \texttt{VIEW\_ZONE} & \(S_{1}\) & \(\bar{q}_3 \bar{q}_2 \bar{q}_1 q_0\) \\
+\(L_2\) & \texttt{VIEW\_EDIT} & \(S_{2},S_{3},S_{4},S_{5},S_{6},S_{7}\) & \(\bar{q}_3 q_1 \lor \bar{q}_3 q_2\) \\
+\(L_3\) & \texttt{VIEW\_STOPWATCH} & \(S_{9},S_{10}\) & \(q_3 \bar{q}_2 \bar{q}_1 q_0 \lor q_3 \bar{q}_2 q_1 \bar{q}_0\) \\
+\(L_4\) & \texttt{VIEW\_ALARM} & \(S_{11},S_{12},S_{13},S_{14}\) & \(q_3 \bar{q}_2 q_1 q_0 \lor q_3 q_2 \bar{q}_1 \lor q_3 q_2 \bar{q}_0\) \\
+}
+
+\newcommand{\LevelSignalRows}{%
+\(L_1\) & Второй пояс & \(S_{1}\) & \(\bar{q}_3 \bar{q}_2 \bar{q}_1 q_0\) \\
+\(L_2\) & Редактируемое время & \(S_{2},S_{3},S_{4},S_{5},S_{6},S_{7}\) & \(\bar{q}_3 q_1 \lor \bar{q}_3 q_2\) \\
+\(L_3\) & Секундомер & \(S_{9},S_{10}\) & \(q_3 \bar{q}_2 \bar{q}_1 q_0 \lor q_3 \bar{q}_2 q_1 \bar{q}_0\) \\
+\(L_4\) & Уставка будильника & \(S_{11},S_{12},S_{13},S_{14}\) & \(q_3 \bar{q}_2 q_1 q_0 \lor q_3 q_2 \bar{q}_1 \lor q_3 q_2 \bar{q}_0\) \\
+}
+
+\newcommand{\LevelSignalEquations}{%
+L_1 &= \bar{q}_3 \bar{q}_2 \bar{q}_1 q_0 \\
+L_2 &= \bar{q}_3 q_1 \lor \bar{q}_3 q_2 \\
+L_3 &= q_3 \bar{q}_2 \bar{q}_1 q_0 \lor q_3 \bar{q}_2 q_1 \bar{q}_0 \\
+L_4 &= q_3 \bar{q}_2 q_1 q_0 \lor q_3 q_2 \bar{q}_1 \lor q_3 q_2 \bar{q}_0
+}
+
+\newcommand{\SuppYThreeMap}{%
+\begin{tikzpicture}[x=13mm,y=-5.2mm,every node/.style={inner sep=0pt}]
+\fill[black!6] (0,0) rectangle (5,1);
+\fill[black!6] (0,1) rectangle (1,5);
+\fill[karnaughunit] (2,1) rectangle (3,2);
+\fill[karnaughunit] (1,3) rectangle (2,4);
+\fill[karnaughunit] (2,3) rectangle (3,4);
+\fill[karnaughunit] (4,3) rectangle (5,4);
+\fill[karnaughunit] (3,4) rectangle (4,5);
+\draw[black!55,thin] (0,0) -- (0,5);
+\draw[black!55,thin] (1,0) -- (1,5);
+\draw[black!55,thin] (2,0) -- (2,5);
+\draw[black!55,thin] (3,0) -- (3,5);
+\draw[black!55,thin] (4,0) -- (4,5);
+\draw[black!55,thin] (5,0) -- (5,5);
+\draw[black!55,thin] (0,0) -- (5,0);
+\draw[black!55,thin] (0,1) -- (5,1);
+\draw[black!55,thin] (0,2) -- (5,2);
+\draw[black!55,thin] (0,3) -- (5,3);
+\draw[black!55,thin] (0,4) -- (5,4);
+\draw[black!55,thin] (0,5) -- (5,5);
+\draw[karnaughgroupa,line width=.6pt,rounded corners=1pt] (2.060,1.075) rectangle (2.940,1.925);
+\draw[karnaughgroupb,line width=.6pt,rounded corners=1pt] (3.060,4.075) rectangle (3.940,4.925);
+\draw[karnaughgroupc,line width=.6pt,rounded corners=1pt] (1.060,3.075) rectangle (2.940,3.925);
+\draw[karnaughgroupd,line width=.6pt,rounded corners=1pt] (1.104,3.128) rectangle (1.896,3.872);
+\draw[karnaughgroupd,line width=.6pt,rounded corners=1pt] (4.104,3.128) rectangle (4.896,3.872);
+\node at (0.5,.5) {\footnotesize $q_3q_2/q_1q_0$};
+\node at (1.5,.5) {00};
+\node at (2.5,.5) {01};
+\node at (3.5,.5) {11};
+\node at (4.5,.5) {10};
+\node at (.5,1.5) {00};
+\node at (1.5,1.5) {0};
+\node[fill=karnaughunit,inner xsep=.7pt,inner ysep=0pt] at (2.5,1.5) {1};
+\node at (3.5,1.5) {0};
+\node at (4.5,1.5) {0};
+\node at (.5,2.5) {01};
+\node at (1.5,2.5) {0};
+\node at (2.5,2.5) {0};
+\node at (3.5,2.5) {0};
+\node at (4.5,2.5) {0};
+\node at (.5,3.5) {11};
+\node[fill=karnaughunit,inner xsep=.7pt,inner ysep=0pt] at (1.5,3.5) {1};
+\node[fill=karnaughunit,inner xsep=.7pt,inner ysep=0pt] at (2.5,3.5) {1};
+\node at (3.5,3.5) {0};
+\node[fill=karnaughunit,inner xsep=.7pt,inner ysep=0pt] at (4.5,3.5) {1};
+\node at (.5,4.5) {10};
+\node at (1.5,4.5) {0};
+\node at (2.5,4.5) {0};
+\node[fill=karnaughunit,inner xsep=.7pt,inner ysep=0pt] at (3.5,4.5) {1};
+\node at (4.5,4.5) {0};
+\end{tikzpicture}
+}
